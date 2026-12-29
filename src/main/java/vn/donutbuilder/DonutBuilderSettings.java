@@ -12,8 +12,6 @@ import java.nio.file.Path;
 
 /** Persistent client preferences. The configured rate is not an execution guarantee. */
 public final class DonutBuilderSettings {
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir()
-            .resolve("donutbuilder").resolve("settings.json");
     private static int placementRange = 4;
     private static int placementsPerSecond = 2;
 
@@ -21,8 +19,9 @@ public final class DonutBuilderSettings {
 
     public static void load() {
         try {
-            if (!Files.exists(FILE)) return;
-            try (Reader reader = Files.newBufferedReader(FILE)) {
+            Path file = configFile();
+            if (!Files.exists(file)) return;
+            try (Reader reader = Files.newBufferedReader(file)) {
                 JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
                 placementRange = clamp(root.has("placementRange")
                         ? root.get("placementRange").getAsInt() : 4, 1, 4);
@@ -37,15 +36,26 @@ public final class DonutBuilderSettings {
 
     public static void save() {
         try {
-            Files.createDirectories(FILE.getParent());
+            Path file = configFile();
+            Files.createDirectories(file.getParent());
             JsonObject root = new JsonObject();
             root.addProperty("placementRange", placementRange);
             root.addProperty("placementsPerSecond", placementsPerSecond);
-            try (Writer writer = Files.newBufferedWriter(FILE)) {
+            try (Writer writer = Files.newBufferedWriter(file)) {
                 new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(root, writer);
             }
         } catch (Exception ignored) {
             // Keep the game running if the config directory is read-only.
+        }
+    }
+
+    private static Path configFile() {
+        try {
+            return FabricLoader.getInstance().getConfigDir()
+                    .resolve("donutbuilder").resolve("settings.json");
+        } catch (Exception ignored) {
+            return Path.of(System.getProperty("user.home", "."), ".config",
+                    "donutbuilder", "settings.json");
         }
     }
 
