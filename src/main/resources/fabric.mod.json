@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "donutbuilder",
+  "version": "${version}",
+  "name": "DonutBuilder",
+  "description": "Client-side schematic companion with an orange HUD and settings screen.",
+  "authors": ["DonutBuilder Project"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["vn.donutbuilder.DonutBuilderClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "litematica": "*",
+    "malilib": "*"
+  }
+}
